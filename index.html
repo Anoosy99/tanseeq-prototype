@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تنسيق — النموذج الأولي الكامل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1922; --surface:#162431; --surface-2:#1D2E3C; --surface-3:#24384750; --border: rgba(255,255,255,0.08);
+  --teal:#4FA89D; --teal-dim: rgba(79,168,157,0.16);
+  --amber:#E3A33D; --amber-dim: rgba(227,163,61,0.16);
+  --red:#E2685C; --red-dim: rgba(226,104,92,0.14);
+  --green:#5FBE8F; --green-dim: rgba(95,190,143,0.15);
+  --violet:#A38FE0; --violet-dim: rgba(163,143,224,0.15);
+  --text:#EDF2F4; --text-dim:#8CA0AC; --text-faint:#5C7079;
+}
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{ background:var(--bg); color:var(--text); font-family:'Tajawal',sans-serif; overflow-x:hidden; }
+button, input, select, textarea{ font-family:inherit; }
+.fade{ animation:fadeIn .4s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.spinner{ width:14px; height:14px; border:2px solid rgba(79,168,157,.3); border-top-color:var(--teal); border-radius:50%; animation:spin .8s linear infinite; display:inline-block; }
+
+/* ---------- shared bits ---------- */
+.brand{ display:flex; align-items:center; gap:10px; }
+.mark{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--teal),#2F6F68); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-weight:600; color:#0F1922; font-size:14px; flex-shrink:0; }
+.brand-text h1{ font-family:'IBM Plex Sans Arabic'; font-weight:700; font-size:16.5px; line-height:1.2; }
+.brand-text span{ font-size:11px; color:var(--text-dim); }
+.badge{ font-size:11px; font-weight:600; padding:3px 9px; border-radius:100px; display:inline-block; }
+.badge.teal{ background:var(--teal-dim); color:var(--teal); }
+.badge.amber{ background:var(--amber-dim); color:var(--amber); }
+.badge.red{ background:var(--red-dim); color:var(--red); }
+.badge.green{ background:var(--green-dim); color:var(--green); }
+.badge.violet{ background:var(--violet-dim); color:var(--violet); }
+.badge.gray{ background:var(--surface-2); color:var(--text-faint); }
+.btn{ border:none; border-radius:8px; padding:8px 15px; font-size:13px; font-weight:500; cursor:pointer; transition:transform .15s ease, opacity .15s ease; }
+.btn:active{ transform:scale(.96); }
+.btn-primary{ background:var(--teal); color:#0F1922; font-weight:700; }
+.btn-ghost{ background:transparent; color:var(--text-dim); border:1px solid var(--border); }
+.btn-amber{ background:transparent; color:var(--amber); border:1px solid rgba(227,163,61,.35); }
+.btn-red{ background:transparent; color:var(--red); border:1px solid rgba(226,104,92,.35); }
+.btn:hover{ opacity:.9; }
+.panel{ background:var(--surface); border:1px solid var(--border); border-radius:14px; }
+.panel-head{ padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.panel-head h2{ font-family:'IBM Plex Sans Arabic'; font-size:15px; font-weight:600; }
+.panel-head .sub{ font-size:11.5px; color:var(--text-faint); margin-top:2px; }
+.mono{ font-family:'IBM Plex Mono'; }
+
+/* ---------- login ---------- */
+#loginScreen{ min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; }
+#loginScreen::before{ content:""; position:absolute; top:-220px; left:-160px; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(79,168,157,.22), transparent 65%); }
+#loginScreen::after{ content:""; position:absolute; bottom:-220px; right:-160px; width:600px; height:600px; border-radius:50%; background:radial-gradient(circle at 60% 40%, rgba(30,60,70,.35), transparent 70%); }
+.login-card{ position:relative; z-index:1; width:380px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px; }
+.login-card .brand{ justify-content:center; margin-bottom:26px; }
+.login-lang{ position:absolute; top:20px; left:20px; display:flex; gap:6px; z-index:2; }
+.lang-pill{ font-size:11px; padding:4px 10px; border-radius:100px; border:1px solid var(--border); color:var(--text-faint); }
+.lang-pill.active{ background:var(--teal-dim); color:var(--teal); border-color:transparent; }
+.field{ margin-bottom:14px; }
+.field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+.field input, .field select{ width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px 12px; font-size:13.5px; }
+.field input:focus, .field select:focus{ outline:1px solid var(--teal); }
+.login-btn{ width:100%; margin-top:8px; padding:12px; }
+.login-note{ text-align:center; font-size:11.5px; color:var(--text-faint); margin-top:16px; line-height:1.7; }
+
+/* ---------- app shell ---------- */
+#appShell{ display:none; min-height:100vh; }
+.layout{ display:flex; min-height:100vh; }
+.sidebar{ width:220px; flex-shrink:0; background:var(--surface); border-left:1px solid var(--border); padding:20px 14px; display:flex; flex-direction:column; gap:4px; }
+.sidebar .brand{ padding:0 6px 20px; }
+.nav-item{ display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:9px; font-size:13.5px; color:var(--text-dim); cursor:pointer; transition:background .15s ease, color .15s ease; }
+.nav-item:hover{ background:var(--surface-2); color:var(--text); }
+.nav-item.active{ background:var(--teal-dim); color:var(--teal); font-weight:600; }
+.nav-icon{ width:18px; text-align:center; }
+.main{ flex:1; min-width:0; padding:26px 30px 60px; position:relative; }
+.main::before{ content:""; position:fixed; top:-200px; left:220px; width:500px; height:500px; border-radius:50%; background:radial-gradient(circle at 30% 30%, rgba(79,168,157,.10), transparent 65%); pointer-events:none; z-index:0; }
+.main-inner{ position:relative; z-index:1; max-width:1100px; }
+.topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:10px; }
+.topbar h2{ font-family:'IBM Plex Sans Arabic'; font-size:20px; font-weight:700; }
+.topbar .sub{ font-size:12.5px; color:var(--text-dim); margin-top:3px; }
+.factory-pill{ background:var(--surface); border:1px solid var(--border); border-radius:100px; padding:7px 14px; font-size:12.5px; color:var(--text-dim); display:flex; align-items:center; gap:8px; }
+.factory-pill b{ color:var(--text); font-weight:600; }
+.dot-live{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px var(--green-dim); }
+.screen{ display:none; }
+.screen.visible{ display:block; }
+
+/* ---------- overview ---------- */
+.kpi-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:22px; }
+@media (max-width:900px){ .kpi-grid{ grid-template-columns:repeat(2,1fr); } }
+.kpi-card{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:16px; }
+.kpi-card .l{ font-size:12px; color:var(--text-dim); margin-bottom:8px; }
+.kpi-card .v{ font-family:'IBM Plex Mono'; font-weight:600; font-size:22px; }
+.risk-list{ display:flex; flex-direction:column; }
+.risk-row{ display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); font-size:13.5px; }
+.risk-row:last-child{ border-bottom:none; }
+.risk-num{ width:22px; height:22px; border-radius:6px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-family:'IBM Plex Mono'; font-size:11px; color:var(--text-faint); flex-shrink:0; }
+.exposure-banner{ background:var(--red-dim); border:1px solid rgba(226,104,92,.3); border-radius:12px; padding:16px 18px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.exposure-banner .t{ font-size:13px; color:var(--red); font-weight:600; }
+.exposure-banner .v{ font-family:'IBM Plex Mono'; font-size:20px; font-weight:700; }
+
+/* ---------- connectors ---------- */
+.conn-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+@media (max-width:900px){ .conn-grid{ grid-template-columns:1fr; } }
+.conn-card{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:18px; }
+.conn-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.conn-name{ font-weight:600; font-size:14.5px; }
+.conn-meta{ font-size:12px; color:var(--text-faint); display:flex; flex-direction:column; gap:5px; margin-top:10px; }
+.conn-meta b{ color:var(--text-dim); font-weight:500; }
+.conn-sources{ margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:12.5px; color:var(--text-dim); display:none; }
+.conn-sources.show{ display:block; }
+.conn-sources ul{ margin-top:8px; padding-inline-start:18px; line-height:2; }
+
+/* ---------- mapping studio ---------- */
+.map-table{ width:100%; border-collapse:collapse; }
+.map-table th{ text-align:right; font-size:11.5px; color:var(--text-faint); font-weight:500; padding:10px 16px; border-bottom:1px solid var(--border); }
+.map-table td{ padding:12px 16px; border-bottom:1px solid var(--border); font-size:13px; }
+.map-table tr.uncertain{ background:rgba(227,163,61,.06); }
+.conf-bar{ display:inline-flex; align-items:center; gap:6px; }
+.conf-track{ width:50px; height:5px; border-radius:100px; background:rgba(255,255,255,.08); overflow:hidden; }
+.conf-fill{ height:100%; border-radius:100px; }
+.map-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+.map-actions button{ padding:5px 10px; font-size:11.5px; }
+
+/* ---------- explorer ---------- */
+.tabs{ display:flex; gap:6px; padding:14px 20px 0; flex-wrap:wrap; }
+.tab{ padding:7px 14px; border-radius:100px; font-size:12.5px; cursor:pointer; color:var(--text-dim); border:1px solid var(--border); }
+.tab.active{ background:var(--teal-dim); color:var(--teal); border-color:transparent; }
+.explorer-body{ padding:20px; }
+.record-row{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:13.5px; }
+.record-row:last-child{ border-bottom:none; }
+.record-row .k{ color:var(--text-faint); }
+.record-row .v{ font-weight:500; }
+
+/* ---------- memory ---------- */
+.timeline{ padding:20px; display:flex; flex-direction:column; gap:0; position:relative; }
+.tl-item{ display:flex; gap:14px; padding-bottom:22px; position:relative; }
+.tl-item::before{ content:""; position:absolute; top:22px; bottom:0; right:9px; width:1px; background:var(--border); }
+.tl-item:last-child::before{ display:none; }
+.tl-dot{ width:20px; height:20px; border-radius:50%; background:var(--surface-2); border:2px solid var(--amber); flex-shrink:0; margin-top:2px; }
+.tl-body .date{ font-size:11.5px; color:var(--text-faint); margin-bottom:3px; }
+.tl-body .desc{ font-size:13.5px; }
+.similarity-box{ margin:0 20px 20px; background:var(--violet-dim); border:1px solid rgba(163,143,224,.3); border-radius:11px; padding:16px; }
+.similarity-box .t{ color:var(--violet); font-weight:600; font-size:13px; margin-bottom:6px; }
+.similarity-box .d{ font-size:13px; color:var(--text-dim); line-height:1.8; }
+
+/* ---------- recommendation ---------- */
+.rec-card{ padding:22px; }
+.rec-head{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+.rec-title{ font-family:'IBM Plex Sans Arabic'; font-size:16.5px; font-weight:700; margin-bottom:16px; line-height:1.6; }
+.rec-section{ margin-bottom:18px; }
+.rec-section h4{ font-size:12.5px; color:var(--text-faint); font-weight:600; margin-bottom:8px; }
+.evidence-list{ display:flex; flex-direction:column; gap:7px; }
+.evidence-item{ display:flex; gap:8px; font-size:13.5px; line-height:1.6; }
+.evidence-item::before{ content:"—"; color:var(--text-faint); flex-shrink:0; }
+.impact-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+@media (max-width:700px){ .impact-grid{ grid-template-columns:1fr; } }
+.impact-card{ background:var(--surface-2); border-radius:10px; padding:12px 14px; }
+.impact-card .l{ font-size:11.5px; color:var(--text-faint); margin-bottom:6px; }
+.impact-card .v{ font-family:'IBM Plex Mono'; font-weight:600; font-size:16.5px; }
+.sources-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.rec-cta{ display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+.explain-box{ display:none; margin-top:16px; background:var(--surface-2); border-radius:11px; padding:16px 18px; font-size:13.5px; line-height:1.85; color:var(--text-dim); }
+.explain-box.show{ display:block; }
+.explain-box b{ color:var(--text); }
+.sim-result{ display:none; margin-top:16px; background:var(--green-dim); border:1px solid rgba(95,190,143,.3); border-radius:11px; padding:16px 18px; }
+.sim-result.show{ display:block; animation:fadeIn .4s ease; }
+.sim-result .t{ color:var(--green); font-weight:700; font-size:13.5px; margin-bottom:10px; }
+.sim-result ul{ padding-inline-start:18px; font-size:13px; color:var(--text-dim); line-height:2; }
+.reason-box textarea{ width:100%; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; padding:10px 12px; min-height:56px; margin-top:10px; resize:vertical; }
+.reason-box textarea:focus{ outline:1px solid var(--teal); }
+
+/* ---------- assistant ---------- */
+.chat-wrap{ display:flex; flex-direction:column; height:560px; }
+.chat-log{ flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+.msg{ max-width:78%; padding:12px 15px; border-radius:12px; font-size:13.5px; line-height:1.75; }
+.msg.user{ align-self:flex-end; background:var(--teal-dim); color:var(--text); border-bottom-left-radius:3px; }
+.msg.bot{ align-self:flex-start; background:var(--surface-2); border-bottom-right-radius:3px; }
+.msg.bot .cite{ margin-top:9px; padding-top:9px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-faint); line-height:1.9; }
+.chip-row{ display:flex; flex-wrap:wrap; gap:7px; padding:0 20px 14px; }
+.chip{ font-size:12px; padding:6px 12px; border-radius:100px; border:1px solid var(--border); color:var(--text-dim); cursor:pointer; }
+.chip:hover{ border-color:var(--teal); color:var(--teal); }
+.chat-input-row{ display:flex; gap:8px; padding:14px 20px; border-top:1px solid var(--border); }
+.chat-input-row input{ flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 14px; color:var(--text); font-size:13.5px; }
+.chat-input-row input:focus{ outline:1px solid var(--teal); }
+
+/* ---------- audit ---------- */
+.audit-list{ display:flex; flex-direction:column; }
+.audit-row{ display:flex; gap:14px; padding:13px 20px; border-bottom:1px solid var(--border); font-size:13px; }
+.audit-row:last-child{ border-bottom:none; }
+.audit-time{ font-family:'IBM Plex Mono'; font-size:11.5px; color:var(--text-faint); flex-shrink:0; width:60px; }
+
+/* ---------- reports ---------- */
+.report-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+@media (max-width:900px){ .report-grid{ grid-template-columns:repeat(2,1fr); } }
+.report-card{ background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:18px; }
+.report-card .l{ font-size:12px; color:var(--text-dim); margin-bottom:8px; }
+.report-card .v{ font-family:'IBM Plex Mono'; font-weight:700; font-size:24px; }
+.report-card .v.pos{ color:var(--green); }
+.report-card .v.warn{ color:var(--amber); }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="login-lang"><span class="lang-pill active">AR</span><span class="lang-pill">EN</span></div>
+  <div class="login-card fade">
+    <div class="brand"><div class="mark">ت</div><div class="brand-text"><h1>تنسيق</h1><span>الدخول إلى حساب المصنع</span></div></div>
+    <div class="field"><label>البريد الإلكتروني</label><input type="email" placeholder="manager@alnoor-pack.sa" value="manager@alnoor-pack.sa"></div>
+    <div class="field"><label>كلمة المرور</label><input type="password" placeholder="••••••••" value="••••••••"></div>
+    <div class="field"><label>حساب المصنع</label><select><option>مصنع النور للتغليف — الرياض</option></select></div>
+    <div class="field"><label>الدور الوظيفي</label>
+      <select id="roleSelect">
+        <option>مدير المصنع</option>
+        <option>مخطط الإنتاج</option>
+        <option>مشرف الصيانة</option>
+        <option>مسؤول النظام</option>
+      </select>
+    </div>
+    <button class="btn btn-primary login-btn" onclick="login()">تسجيل الدخول</button>
+    <div class="login-note">نموذج أولي تفاعلي — البيانات تجريبية بالكامل ولا تتصل بأي نظام حقيقي.</div>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="appShell">
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="brand"><div class="mark">ت</div><div class="brand-text"><h1>تنسيق</h1><span>طبقة القرار التشغيلي</span></div></div>
+    <div class="nav-item active" data-screen="overview" onclick="showScreen('overview')"><span class="nav-icon">📊</span> نظرة عامة</div>
+    <div class="nav-item" data-screen="connectors" onclick="showScreen('connectors')"><span class="nav-icon">🔌</span> الموصلات</div>
+    <div class="nav-item" data-screen="mapping" onclick="showScreen('mapping')"><span class="nav-icon">🧩</span> استوديو الربط</div>
+    <div class="nav-item" data-screen="explorer" onclick="showScreen('explorer')"><span class="nav-icon">🗂</span> مستكشف البيانات</div>
+    <div class="nav-item" data-screen="memory" onclick="showScreen('memory')"><span class="nav-icon">🧠</span> ذاكرة المصنع</div>
+    <div class="nav-item" data-screen="recommend" onclick="showScreen('recommend')"><span class="nav-icon">⚡</span> مركز التوصيات</div>
+    <div class="nav-item" data-screen="assistant" onclick="showScreen('assistant')"><span class="nav-icon">💬</span> المساعد الذكي</div>
+    <div class="nav-item" data-screen="audit" onclick="showScreen('audit')"><span class="nav-icon">📜</span> سجل التدقيق</div>
+    <div class="nav-item" data-screen="reports" onclick="showScreen('reports')"><span class="nav-icon">📈</span> التقارير</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+   <div class="main-inner">
+
+    <div class="topbar">
+      <div>
+        <h2 id="screenTitle">نظرة عامة على المصنع</h2>
+        <div class="sub" id="screenSub">الحالة التشغيلية الكاملة — ليست مجرد قراءات آنية</div>
+      </div>
+      <div class="factory-pill"><span class="dot-live"></span> <span id="roleLabel">مدير المصنع</span> · <b>مصنع النور للتغليف</b></div>
+    </div>
+
+    <!-- ===== Screen: Overview ===== -->
+    <div class="screen visible" id="screen-overview">
+      <div class="exposure-banner">
+        <div><div class="t">إجمالي المخاطر المالية المقدرة هذا الأسبوع</div></div>
+        <div class="v mono" style="color:var(--red)">48,000 ريال</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="l">أوامر مستحقة هذا الأسبوع</div><div class="v">12</div></div>
+        <div class="kpi-card"><div class="l">أوامر معرضة للخطر</div><div class="v" style="color:var(--red)">3</div></div>
+        <div class="kpi-card"><div class="l">كفاءة الإنتاج الحالية</div><div class="v" style="color:var(--teal)">84%</div></div>
+        <div class="kpi-card"><div class="l">نقص متوقع في المخزون</div><div class="v" style="color:var(--amber)">2</div></div>
+        <div class="kpi-card"><div class="l">حالات صيانة مفتوحة</div><div class="v" style="color:var(--amber)">1</div></div>
+        <div class="kpi-card"><div class="l">تأخر الموردين</div><div class="v" style="color:var(--amber)">1</div></div>
+        <div class="kpi-card"><div class="l">توقف إنتاج هذا الأسبوع</div><div class="v">2.4 ساعة</div></div>
+        <div class="kpi-card"><div class="l">توصيات بانتظار الموافقة</div><div class="v" style="color:var(--teal)">4</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>الأكثر أولوية الآن</h2><div class="sub">مرتّبة حسب الأثر التشغيلي والمالي</div></div></div>
+        <div class="risk-list">
+          <div class="risk-row"><span class="risk-num">1</span> أمر الإنتاج <b class="mono">PO-1042</b> معرّض لخطر مرتفع في التسليم <span class="badge red" style="margin-inline-start:auto">مرتفع</span></div>
+          <div class="risk-row"><span class="risk-num">2</span> مخزون الألمنيوم سينفد خلال 1.8 يوم تقريبًا <span class="badge amber" style="margin-inline-start:auto">متوسط</span></div>
+          <div class="risk-row"><span class="risk-num">3</span> صيانة الماكينة <b class="mono">M-03</b> متأخرة 11 يومًا <span class="badge amber" style="margin-inline-start:auto">متوسط</span></div>
+          <div class="risk-row"><span class="risk-num">4</span> المورد Gulf Metals متأخر 4 أيام عن الموعد المتفق عليه <span class="badge gray" style="margin-inline-start:auto">مراقبة</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Connectors ===== -->
+    <div class="screen" id="screen-connectors">
+      <div class="conn-grid" id="connGrid"></div>
+    </div>
+
+    <!-- ===== Screen: Mapping Studio ===== -->
+    <div class="screen" id="screen-mapping">
+      <div class="panel">
+        <div class="panel-head"><div><h2>استوديو الربط — Odoo ERP</h2><div class="sub">تنسيق يقترح المعنى المناسب لكل حقل، والقرار النهائي دائمًا لك</div></div></div>
+        <table class="map-table">
+          <thead><tr><th>الحقل في المصدر</th><th>مثال قيمة</th><th>المعنى المقترح في تنسيق</th><th>مستوى الثقة</th><th>إجراء</th></tr></thead>
+          <tbody id="mapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Data Explorer ===== -->
+    <div class="screen" id="screen-explorer">
+      <div class="panel">
+        <div class="panel-head"><div><h2>مستكشف البيانات الموحّدة</h2><div class="sub">البيانات بعد التطبيع — مع إمكانية عرض المصدر الأصلي</div></div></div>
+        <div class="tabs" id="explorerTabs"></div>
+        <div class="explorer-body" id="explorerBody"></div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Factory Memory ===== -->
+    <div class="screen" id="screen-memory">
+      <div class="panel">
+        <div class="panel-head"><div><h2>ذاكرة المصنع — الماكينة M-03</h2><div class="sub">12 شهرًا من السجلات التاريخية المستوردة</div></div></div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="date">12 فبراير</div><div class="desc">اهتزاز الماكينة M-03 ارتفع بنسبة 16%</div></div></div>
+          <div class="tl-item"><div class="tl-dot"></div><div class="tl-body"><div class="date">14 فبراير</div><div class="desc">تم تأجيل الصيانة المقترحة</div></div></div>
+          <div class="tl-item"><div class="tl-dot" style="border-color:var(--red)"></div><div class="tl-body"><div class="date">16 فبراير</div><div class="desc">تعطّل المحمل وتسبب في توقف 6.5 ساعة — خسارة مقدّرة 31,000 ريال</div></div></div>
+        </div>
+        <div class="similarity-box">
+          <div class="t">🔁 نمط حالي مشابه — تشابه 89%</div>
+          <div class="d">النمط الحالي لسجلات صيانة M-03 يشبه إلى حد كبير ما سبق حادثة 16 فبراير. النافذة الزمنية المقدّرة لاحتمال التعطّل: 36–60 ساعة من الآن.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Recommendation Centre ===== -->
+    <div class="screen" id="screen-recommend">
+      <div class="panel rec-card">
+        <div class="rec-head">
+          <span class="badge red">أولوية مرتفعة</span>
+          <span class="badge teal">ثقة 86%</span>
+          <span id="recStatusBadge"></span>
+        </div>
+        <div class="rec-title">أمر الإنتاج PO-1042 معرّض لخطر عدم الالتزام بموعد التسليم</div>
+
+        <div class="rec-section">
+          <h4>الأسباب</h4>
+          <div class="evidence-list">
+            <div class="evidence-item">الأمر مكتمل بنسبة 61% فقط</div>
+            <div class="evidence-item">مخزون الألمنيوم المطلوب سينفد خلال 1.8 يوم تقريبًا</div>
+            <div class="evidence-item">المورد Gulf Metals متأخر 4 أيام عن الموعد المتفق عليه</div>
+            <div class="evidence-item">صيانة الماكينة M-03 متأخرة 11 يومًا عن موعدها المعتاد</div>
+            <div class="evidence-item">حالة مشابهة في فبراير سبّقت توقفًا استمر 6 ساعات</div>
+          </div>
+        </div>
+
+        <div class="rec-section">
+          <h4>الإجراء الموصى به</h4>
+          <div style="font-size:14.5px; line-height:1.8;">نقل 40% من الأمر إلى خط الإنتاج 2، شراء مخزون طارئ من المورد البديل (B)، وجدولة صيانة M-03 بعد وردية الليلة.</div>
+        </div>
+
+        <div class="rec-section">
+          <h4>الأثر المتوقع</h4>
+          <div class="impact-grid">
+            <div class="impact-card"><div class="l">خطر التسليم</div><div class="v" style="color:var(--green)">78% ← 21%</div></div>
+            <div class="impact-card"><div class="l">خسارة متجنَّبة مقدّرة</div><div class="v mono">37,500 ريال</div></div>
+            <div class="impact-card"><div class="l">تكلفة شراء إضافية</div><div class="v mono" style="color:var(--amber)">4,800 ريال</div></div>
+          </div>
+        </div>
+
+        <div class="rec-section">
+          <h4>مصادر البيانات المستخدمة</h4>
+          <div class="sources-row">
+            <span class="badge gray">أوامر ERP</span><span class="badge gray">مخزون ERP</span><span class="badge gray">سجلات الشراء</span>
+            <span class="badge gray">سجل الصيانة</span><span class="badge gray">حالة الإنتاج MES</span><span class="badge gray">حوادث تاريخية</span>
+          </div>
+        </div>
+
+        <div class="rec-cta" id="recActions">
+          <button class="btn btn-primary" onclick="approveRec()">قبول التوصية</button>
+          <button class="btn btn-amber" onclick="toggleReason('modified')">تعديل</button>
+          <button class="btn btn-red" onclick="toggleReason('rejected')">رفض</button>
+          <button class="btn btn-ghost" onclick="toggleExplain()">لماذا توصي بهذا؟</button>
+        </div>
+        <div id="reasonZone"></div>
+
+        <div class="explain-box" id="explainBox">
+          الأمر يحتاج 8,400 لوح ألمنيوم إضافي، والمخزون المتاح حاليًا 4,100 فقط. <b>المورد الأساسي</b> لم يوصّل بعد، وتاريخيًا يتأخر بمعدل 3.2 يوم. كما تُظهر <b>الماكينة M-03</b> نمطًا مشابهًا لحادثة المحمل في فبراير. نقل جزء من الأمر لخط الإنتاج 2 يقلل الاعتماد على M-03، بينما يغلق الشراء الطارئ فجوة المواد.
+        </div>
+
+        <div class="sim-result" id="simResult">
+          <div class="t">✓ تمت محاكاة التنفيذ</div>
+          <ul>
+            <li>تم إنشاء أمر صيانة للماكينة M-03</li>
+            <li>تم اختيار المورد البديل (B)</li>
+            <li>تم تحديث تخصيص الإنتاج نحو خط الإنتاج 2</li>
+            <li>خطر التسليم انخفض من <b>مرتفع</b> إلى <b>متوسط</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Assistant ===== -->
+    <div class="screen" id="screen-assistant">
+      <div class="panel">
+        <div class="panel-head"><div><h2>المساعد الذكي لعمليات المصنع</h2><div class="sub">يجيب فقط استنادًا إلى بيانات مصنعك المتصلة</div></div></div>
+        <div class="chat-wrap">
+          <div class="chat-log" id="chatLog"></div>
+          <div class="chip-row" id="chipRow"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendChat()">
+            <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Audit ===== -->
+    <div class="screen" id="screen-audit">
+      <div class="panel">
+        <div class="panel-head"><div><h2>سجل التدقيق</h2><div class="sub">كل إجراء مهم يُسجَّل تلقائيًا</div></div></div>
+        <div class="audit-list" id="auditList"></div>
+      </div>
+    </div>
+
+    <!-- ===== Screen: Reports ===== -->
+    <div class="screen" id="screen-reports">
+      <div class="report-grid" id="reportGrid"></div>
+    </div>
+
+   </div>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---------------- LOGIN ---------------- */
+function login(){
+  const role = document.getElementById('roleSelect').value;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('roleLabel').textContent = role;
+  initApp();
+}
+
+/* ---------------- NAV ---------------- */
+const titles = {
+  overview:['نظرة عامة على المصنع','الحالة التشغيلية الكاملة — ليست مجرد قراءات آنية'],
+  connectors:['الموصلات','مصنعكم يحتفظ بأنظمته الحالية — تنسيق يتصل بها ولا يستبدلها'],
+  mapping:['استوديو الربط','كيف يفهم تنسيق حقول ERP المختلفة، بتأكيد بشري عند الحاجة'],
+  explorer:['مستكشف البيانات','البيانات بعد تطبيعها في النموذج الموحّد لتنسيق'],
+  memory:['ذاكرة المصنع','التوصيات تُبنى على التاريخ، لا على القراءة اللحظية فقط'],
+  recommend:['مركز التوصيات','قلب المنتج — كل توصية موضحة بالكامل وقابلة للتعديل'],
+  assistant:['المساعد الذكي','اسأل عن أي شيء يخص عمليات مصنعك'],
+  audit:['سجل التدقيق','الشفافية والمساءلة في كل قرار'],
+  reports:['التقارير والقيمة','النتائج التشغيلية والمالية التي حققها تنسيق'],
+};
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('screen-'+id).classList.add('visible','fade');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.screen===id));
+  document.getElementById('screenTitle').textContent = titles[id][0];
+  document.getElementById('screenSub').textContent = titles[id][1];
+}
+
+/* ---------------- CONNECTORS ---------------- */
+const connectors = [
+  {name:'Odoo ERP', status:'connected', sync:'قبل دقيقتين', records:'15,240', freq:'كل 15 دقيقة', quality:'96%', history:'18 شهرًا',
+   sources:['أوامر البيع','أوامر الشراء','أوامر الإنتاج','المخزون','الموردون','قوائم المواد (BOM)','مراكز العمل']},
+  {name:'نظام MES', status:'connected', sync:'قبل 4 دقائق', records:'8,930', freq:'كل 10 دقائق', quality:'93%', history:'12 شهرًا',
+   sources:['حالة الماكينات','زمن الدورة','عدّادات الإنتاج','الورديات']},
+  {name:'نظام الصيانة', status:'connected', sync:'قبل 6 دقائق', records:'2,140', freq:'كل 30 دقيقة', quality:'91%', history:'18 شهرًا',
+   sources:['سجل الصيانة','أوامر العمل','الأعطال المسجّلة','الفنيون']},
+  {name:'بوابة MQTT/IoT', status:'connected', sync:'الآن', records:'محاكاة', freq:'مستمر', quality:'—', history:'—', sources:['محاكاة لأغراض العرض فقط']},
+  {name:'SAP Business One', status:'available'},
+  {name:'Microsoft Dynamics', status:'available'},
+  {name:'Oracle ERP', status:'available'},
+  {name:'REST API عام', status:'available'},
+  {name:'قاعدة بيانات SQL', status:'available'},
+  {name:'ملفات Excel / CSV', status:'available'},
+];
+function renderConnectors(){
+  document.getElementById('connGrid').innerHTML = connectors.map((c,i)=>`
+    <div class="conn-card">
+      <div class="conn-top">
+        <span class="conn-name">${c.name}</span>
+        ${c.status==='connected' ? '<span class="badge green">متصل</span>' : '<span class="badge gray">متاح</span>'}
+      </div>
+      ${c.status==='connected' ? `
+        <div class="conn-meta">
+          <div>آخر مزامنة: <b>${c.sync}</b></div>
+          <div>عدد السجلات المستوردة: <b>${c.records}</b></div>
+          <div>تكرار المزامنة: <b>${c.freq}</b></div>
+          <div>جودة البيانات: <b>${c.quality}</b></div>
+          <div>النطاق التاريخي المستورد: <b>${c.history}</b></div>
+        </div>
+        <button class="btn btn-ghost" style="margin-top:12px; font-size:12px; padding:6px 12px;" onclick="toggleSources(${i})">عرض مصادر البيانات</button>
+        <div class="conn-sources" id="src-${i}"><ul>${c.sources.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+      ` : `<div class="conn-meta"><div>غير متصل حاليًا — يمكن ربطه عبر Connector SDK</div></div>`}
+    </div>
+  `).join('');
+}
+function toggleSources(i){ document.getElementById('src-'+i).classList.toggle('show'); }
+
+/* ---------------- MAPPING ---------------- */
+const mappingRows = [
+  {src:'ItemCode', ex:'AL-100', mean:'معرّف المنتج', conf:99},
+  {src:'OnHandQty', ex:'420', mean:'الكمية المتوفرة', conf:98},
+  {src:'WhsCode', ex:'WH-01', mean:'معرّف المستودع', conf:96},
+  {src:'DocDueDate', ex:'2026-08-12', mean:'تاريخ التسليم المطلوب', conf:94},
+  {src:'ReqDate', ex:'2026-08-10', mean:'تاريخ التسليم المطلوب (يتطلب تأكيد)', conf:67, uncertain:true},
+];
+function confColor(c){ return c>=90?'var(--green)':(c>=75?'var(--teal)':'var(--amber)'); }
+function renderMapping(){
+  document.getElementById('mapTableBody').innerHTML = mappingRows.map((r,i)=>`
+    <tr class="${r.uncertain?'uncertain':''}" id="maprow-${i}">
+      <td class="mono">${r.src}</td>
+      <td class="mono" style="color:var(--text-dim)">${r.ex}</td>
+      <td>${r.mean}</td>
+      <td><span class="conf-bar"><span class="conf-track"><span class="conf-fill" style="width:${r.conf}%; background:${confColor(r.conf)}"></span></span> ${r.conf}%</span></td>
+      <td><div class="map-actions" id="mapact-${i}">
+        <button class="btn btn-primary" onclick="confirmMap(${i})">تأكيد</button>
+        <button class="btn btn-ghost">تغيير</button>
+        <button class="btn btn-ghost">تجاهل</button>
+      </div></td>
+    </tr>
+  `).join('');
+}
+function confirmMap(i){
+  document.getElementById('mapact-'+i).innerHTML = '<span class="badge green">✓ تم التأكيد</span>';
+  document.getElementById('maprow-'+i).classList.remove('uncertain');
+}
+
+/* ---------------- EXPLORER ---------------- */
+const explorerTabs = ['أوامر','المخزون','الإنتاج','الموردون','الصيانة'];
+let activeTab = 'أوامر';
+function renderExplorerTabs(){
+  document.getElementById('explorerTabs').innerHTML = explorerTabs.map(t=>`
+    <div class="tab ${t===activeTab?'active':''}" onclick="setTab('${t}')">${t}</div>
+  `).join('');
+}
+function setTab(t){ activeTab = t; renderExplorerTabs(); renderExplorerBody(); }
+function renderExplorerBody(){
+  const el = document.getElementById('explorerBody');
+  if(activeTab==='أوامر'){
+    el.innerHTML = `
+      <div class="record-row"><span class="k">معرّف الأمر</span><span class="v mono">PO-1042</span></div>
+      <div class="record-row"><span class="k">العميل</span><span class="v">Riyadh Foods</span></div>
+      <div class="record-row"><span class="k">المنتج</span><span class="v">صندوق تغليف — نوع B</span></div>
+      <div class="record-row"><span class="k">الكمية المطلوبة</span><span class="v mono">20,000</span></div>
+      <div class="record-row"><span class="k">تاريخ الاستحقاق</span><span class="v mono">8 أغسطس</span></div>
+      <div class="record-row"><span class="k">نسبة الإنجاز الحالية</span><span class="v mono">61%</span></div>
+      <div class="record-row"><span class="k">مستوى الخطر</span><span class="v"><span class="badge red">مرتفع</span></span></div>
+      <button class="btn btn-ghost" style="margin-top:14px; font-size:12px;" onclick="this.nextElementSibling.classList.toggle('show')">عرض البيانات الأصلية (Odoo)</button>
+      <div class="conn-sources" style="margin-top:0;"><div class="mono" style="font-size:12px; margin-top:10px; color:var(--text-faint);">{"partner_id":"Riyadh Foods","product_tmpl":"BOX-B","qty":20000,"date_planned":"2026-08-08","state":"in_progress"}</div></div>
+    `;
+  } else {
+    el.innerHTML = `<div style="color:var(--text-faint); font-size:13.5px; padding:20px 0;">بيانات ${activeTab} التاريخية متاحة — هذا القسم مختصر في النموذج الأولي ويعرض بيانات أوامر PO-1042 كمثال تفصيلي.</div>`;
+  }
+}
+
+/* ---------------- RECOMMENDATION ---------------- */
+let recStatus = null;
+function toggleExplain(){ document.getElementById('explainBox').classList.toggle('show'); }
+function toggleReason(status){
+  document.getElementById('reasonZone').innerHTML = `
+    <div class="reason-box">
+      <textarea id="recReasonInput" placeholder="اكتب السبب — مثال: تم تأجيل جزء من التنفيذ لأن العميل وافق على تمديد الموعد"></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-primary" onclick="finalizeRec('${status}')">تأكيد</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('reasonZone').innerHTML=''">إلغاء</button>
+      </div>
+    </div>`;
+}
+function approveRec(){ finalizeRec('approved'); }
+function finalizeRec(status){
+  recStatus = status;
+  const reasonInput = document.getElementById('recReasonInput');
+  const reason = reasonInput ? reasonInput.value.trim() : '';
+  document.getElementById('reasonZone').innerHTML = '';
+  const label = status==='approved' ? '✓ تم القبول' : (status==='rejected' ? '✕ تم الرفض' : '✏ تم التعديل');
+  const cls = status==='approved' ? 'green' : (status==='rejected' ? 'red' : 'amber');
+  document.getElementById('recStatusBadge').innerHTML = `<span class="badge ${cls}">${label}</span>`;
+  document.getElementById('recActions').innerHTML = (status!=='rejected')
+    ? `<button class="btn btn-primary" onclick="simulateExec()">محاكاة التنفيذ</button><button class="btn btn-ghost" onclick="toggleExplain()">لماذا توصي بهذا؟</button>`
+    : `<button class="btn btn-ghost" onclick="toggleExplain()">لماذا توصي بهذا؟</button>`;
+  addAudit(status==='approved' ? 'تمت الموافقة على التوصية' : (status==='rejected' ? 'تم رفض التوصية' : 'تم تعديل التوصية') + (reason?` — السبب: «${reason}»`:''));
+  updateReportsOnDecision(status);
+}
+function simulateExec(){
+  document.getElementById('simResult').classList.add('show');
+  addAudit('تمت محاكاة التنفيذ: إنشاء أمر صيانة، اختيار مورد بديل، تحديث تخصيص الإنتاج');
+  updateReportsOnSim();
+}
+
+/* ---------------- ASSISTANT ---------------- */
+const qa = {
+  'ما هي الأوامر المعرضة للخطر اليوم؟': {a:'يوجد أمر واحد بخطر مرتفع (PO-1042) وأمران بخطر متوسط بسبب نقص متوقع في المخزون. إجمالي التعرض المالي المقدّر 48,000 ريال.', cite:['أوامر الإنتاج','مخزون ERP']},
+  'لماذا خط الإنتاج 1 متأخر عن الجدول؟': {a:'خط الإنتاج 1 تأخر بسبب انتظار مواد خام من المورد Gulf Metals، إضافة إلى إعادة ترتيب غير مثالي لأوامر الإنتاج الحالية.', cite:['حالة الإنتاج MES','سجلات الموردين']},
+  'ما هو المورد الأكثر تسببًا بالتأخير؟': {a:'المورد Gulf Metals هو الأكثر تكرارًا في التأخير خلال الأشهر الـ12 الماضية، بمعدل تأخير 3.2 يوم عن الموعد المتفق عليه.', cite:['سجل الموردين — 12 شهرًا']},
+  'ماذا حدث آخر مرة ظهر فيها هذا النمط على M-03؟': {a:'نفس نمط ارتفاع الاهتزاز ظهر في فبراير، وتم تأجيل الصيانة، ما أدى لاحقًا لتعطّل المحمل وتوقف الإنتاج 6.5 ساعة بخسارة 31,000 ريال.', cite:['ذاكرة المصنع — حادثة MT-337']},
+  'ما هي المواد المرشّحة للنفاد هذا الأسبوع؟': {a:'الألمنيوم (كود RM-1142) هو الأكثر عرضة للنفاد، خلال 1.8 يوم تقريبًا عند معدل الاستهلاك الحالي.', cite:['مخزون ERP اللحظي']},
+  'أظهر لي كل التوصيات المرفوضة هذا الشهر': {a:'تم رفض توصيتين هذا الشهر — إحداهما بخصوص استبدال مورد، والأخرى بخصوص إعادة جدولة صيانة غير حرجة.', cite:['سجل التدقيق']},
+  'كم من الخسائر منع تنسيق حتى الآن؟': {a:'وفقًا للتوصيات المعتمدة هذا الشهر، الخسارة المتجنَّبة المقدّرة تبلغ 96,000 ريال تقريبًا.', cite:['تقرير القيمة الشهري']},
+};
+function renderChips(){
+  document.getElementById('chipRow').innerHTML = Object.keys(qa).map(q=>`<span class="chip" onclick="askPreset('${q.replace(/'/g,"\\'")}')">${q}</span>`).join('');
+}
+function pushMsg(role, html){
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role + ' fade';
+  div.innerHTML = html;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+function askPreset(q){
+  pushMsg('user', q);
+  const ans = qa[q];
+  setTimeout(()=> pushMsg('bot', ans.a + `<div class="cite">استنادًا إلى:<br>${ans.cite.map(c=>'• '+c).join('<br>')}</div>`), 350);
+}
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const val = input.value.trim();
+  if(!val) return;
+  pushMsg('user', val);
+  input.value = '';
+  const match = Object.keys(qa).find(q => q===val);
+  setTimeout(()=>{
+    if(match){ const ans=qa[match]; pushMsg('bot', ans.a + `<div class="cite">استنادًا إلى:<br>${ans.cite.map(c=>'• '+c).join('<br>')}</div>`); }
+    else pushMsg('bot', 'لا تتوفر لديّ بيانات كافية للإجابة بدقة على هذا السؤال في النموذج الأولي. جرّب أحد الأسئلة المقترحة أدناه — في النسخة الكاملة سأجيب على أي سؤال يخص بيانات مصنعك المتصلة.');
+  }, 350);
+}
+
+/* ---------------- AUDIT ---------------- */
+let auditLog = [
+  {t:'10:42', d:'تم توليد التوصية الخاصة بأمر PO-1042'},
+  {t:'10:46', d:'تمت مشاهدة التوصية من قبل مدير المصنع'},
+];
+function renderAudit(){
+  document.getElementById('auditList').innerHTML = auditLog.map(a=>`
+    <div class="audit-row"><span class="audit-time">${a.t}</span><span>${a.d}</span></div>
+  `).join('');
+}
+function addAudit(text){
+  const now = new Date();
+  const t = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  auditLog.push({t, d:text});
+  renderAudit();
+}
+
+/* ---------------- REPORTS ---------------- */
+let reportState = { generated:18, approved:13, modified:3, rejected:2, adoption:89, downtime:11, avoided:96000, maintImprove:17, delayReduce:12 };
+function renderReports(){
+  document.getElementById('reportGrid').innerHTML = `
+    <div class="report-card"><div class="l">توصيات مولَّدة هذا الشهر</div><div class="v">${reportState.generated}</div></div>
+    <div class="report-card"><div class="l">توصيات مقبولة</div><div class="v pos">${reportState.approved}</div></div>
+    <div class="report-card"><div class="l">توصيات معدَّلة</div><div class="v warn">${reportState.modified}</div></div>
+    <div class="report-card"><div class="l">توصيات مرفوضة</div><div class="v" style="color:var(--red)">${reportState.rejected}</div></div>
+    <div class="report-card"><div class="l">نسبة تبني التوصيات</div><div class="v pos">${reportState.adoption}%</div></div>
+    <div class="report-card"><div class="l">ساعات توقف متجنَّبة</div><div class="v">${reportState.downtime} ساعة</div></div>
+    <div class="report-card"><div class="l">خسارة متجنَّبة مقدّرة</div><div class="v pos mono">${reportState.avoided.toLocaleString()} ريال</div></div>
+    <div class="report-card"><div class="l">تحسّن زمن استجابة الصيانة</div><div class="v pos">${reportState.maintImprove}%</div></div>
+    <div class="report-card"><div class="l">انخفاض تأخر الإنتاج</div><div class="v pos">${reportState.delayReduce}%</div></div>
+  `;
+}
+function updateReportsOnDecision(status){
+  reportState.generated += 1;
+  if(status==='approved') reportState.approved += 1;
+  else if(status==='modified') reportState.modified += 1;
+  else reportState.rejected += 1;
+  const decided = reportState.approved + reportState.modified + reportState.rejected;
+  reportState.adoption = Math.round(((reportState.approved+reportState.modified)/decided)*100);
+  renderReports();
+}
+function updateReportsOnSim(){
+  reportState.avoided += 37500;
+  reportState.downtime += 6;
+  renderReports();
+}
+
+/* ---------------- INIT ---------------- */
+function initApp(){
+  renderConnectors();
+  renderMapping();
+  renderExplorerTabs();
+  renderExplorerBody();
+  renderChips();
+  pushMsg('bot', 'مرحبًا 👋 أنا مساعد تنسيق التشغيلي. اسألني عن أي شيء يخص عمليات مصنعك، أو اختر سؤالًا من الأسفل.');
+  renderAudit();
+  renderReports();
+}
+</script>
+</body>
+</html>
