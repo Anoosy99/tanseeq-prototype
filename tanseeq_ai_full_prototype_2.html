@@ -640,7 +640,7 @@ function addAudit(text){
 }
 
 /* ---------------- REPORTS ---------------- */
-let reportState = { generated:18, approved:13, modified:3, rejected:2, adoption:72, downtime:11, avoided:96000, maintImprove:17, delayReduce:12 };
+let reportState = { generated:18, approved:13, modified:3, rejected:2, adoption:89, downtime:11, avoided:96000, maintImprove:17, delayReduce:12 };
 function renderReports(){
   document.getElementById('reportGrid').innerHTML = `
     <div class="report-card"><div class="l">توصيات مولَّدة هذا الشهر</div><div class="v">${reportState.generated}</div></div>
